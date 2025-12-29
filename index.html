@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Market Tracker NG</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script defer src="script.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header>
+      <div class="logo">Market Tracker NG</div>
+      <nav>
+        <ul>
+          <li><a href="#prices">Prices</a></li>
+          <li><a href="#watchlist">Watchlist</a></li>
+          <li><a href="#comparison">Compare</a></li>
+          <li><a href="#map">Map</a></li>
+          <li><a href="#trends">Trends</a></li>
+          <li><a href="#update">Update Prices</a></li>
+        </ul>
+      </nav>
+      <div id="authSection">
+        <button id="loginBtn">Login</button>
+        <button id="logoutBtn" style="display: none;">Logout</button>
+        <span id="userInfo" style="display: none;"></span>
+      </div>
+    </header>
+
+    <section id="hero">
+      <h1>Real-Time Prices & Stock Info Across Nigeria</h1>
+      <p>Search, compare, and track essentials in every city and market.</p>
+    </section>
+
+    <section id="prices">
+      <h2>Current Prices</h2>
+      <div id="searchStatus" style="text-align: center; margin-bottom: 10px; color: #666; font-size: 14px;"></div>
+      <div class="filters">
+        <div class="search-container">
+          <input type="text" id="searchInput" placeholder="Search item..." />
+          <button id="searchBtn" type="button">🔍 Search</button>
+          <button id="clearBtn" type="button" title="Clear search">✕</button>
+        </div>
+        <select id="categorySelect">
+          <option value="">All Categories</option>
+        </select>
+        <select id="stateSelect">
+          <option value="">All States</option>
+        </select>
+        <select id="marketSelect">
+          <option value="">All Markets</option>
+        </select>
+      </div>
+      <div class="export-buttons">
+        <button id="exportCSV">Export to CSV</button>
+        <button id="exportJSON">Export to JSON</button>
+        <button id="updateFromAPI">Update from APIs</button>
+      </div>
+      <div id="priceCards" class="cards-container"></div>
+    </section>
+
+    <section id="watchlist">
+      <h2>My Watchlist</h2>
+      <div id="watchlistItems" class="watchlist-container"></div>
+    </section>
+
+    <section id="comparison">
+      <h2>Price Comparison</h2>
+      <div id="comparisonContainer" class="comparison-container"></div>
+    </section>
+
+    <section id="map">
+      <h2>Price Map</h2>
+      <div id="mapContainer" style="height: 400px"></div>
+    </section>
+
+    <section id="trends">
+      <h2>Price Trends</h2>
+      <canvas id="trendChart"></canvas>
+    </section>
+
+    <section id="analytics">
+      <h2>Analytics</h2>
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <h3>Total Items</h3>
+          <p id="totalItems">0</p>
+        </div>
+        <div class="analytics-card">
+          <h3>Average Price</h3>
+          <p id="avgPrice">₦0</p>
+        </div>
+        <div class="analytics-card">
+          <h3>Price Range</h3>
+          <p id="priceRange">₦0 - ₦0</p>
+        </div>
+        <div class="analytics-card">
+          <h3>Most Active State</h3>
+          <p id="mostActiveState">-</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="data-sources">
+      <h2>Data Sources</h2>
+      <div class="data-sources-grid">
+        <div class="source-card">
+          <h3>🏪 Local Markets</h3>
+          <p>Real-time prices from Nigerian markets collected via partnerships and automated systems</p>
+        </div>
+        <div class="source-card">
+          <h3>👥 Crowdsourced</h3>
+          <p>Community contributions from verified users across Nigeria</p>
+        </div>
+        <div class="source-card">
+          <h3>🏛️ Government Data</h3>
+          <p>Official statistics from NBS and Ministry of Agriculture</p>
+        </div>
+        <div class="source-card">
+          <h3>📈 Stock Markets</h3>
+          <p>Global stock prices integrated for investment tracking</p>
+        </div>
+      </div>
+      <div class="data-info">
+        <p><strong>Last updated:</strong> <span id="lastUpdate">Loading...</span></p>
+        <p><strong>Data freshness:</strong> Prices are updated hourly from multiple sources</p>
+      </div>
+    </section>
+
+    <section id="update">
+      <h2>Update Prices (Crowdsourced)</h2>
+      <form id="updateForm">
+        <input type="text" placeholder="Item Name" id="itemName" required />
+        <select id="itemCategory" required>
+          <option value="">Select Category</option>
+        </select>
+        <input type="number" placeholder="Price (₦)" id="itemPrice" required />
+        <select id="itemState" required>
+          <option value="">Select State</option>
+        </select>
+        <select id="itemMarket" required>
+          <option value="">Select Market</option>
+        </select>
+        <button type="submit">Submit</button>
+      </form>
+      <div style="text-align: center; margin-top: 20px;">
+        <button id="seedDataBtn" style="background: #ff9800; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">🌱 Seed Sample Data</button>
+        <button id="debugBtn" style="background: #9c27b0; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">🔍 Debug Database</button>
+        <p style="font-size: 12px; color: #666; margin-top: 5px;">Add sample Nigerian market prices to get started</p>
+      </div>
+    </section>
+
+    <footer>&copy; 2025 Market Tracker NG</footer>
+  </body>
+</html>
